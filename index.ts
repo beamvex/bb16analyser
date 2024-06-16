@@ -24,6 +24,8 @@ interface TimeMarketData {
 
 interface IArguments {
   filePath?: string;
+  pretime: number;
+  stake: number;
 }
 
 const winners = {
@@ -86,24 +88,24 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
       fs.writeSync(outfile, `${e}\n`);
       fs.writeSync(
         outfile,
-        `${winner?.Name}, ${winner?.Prices[pricePoint].bestBack.price}, ${winner?.Prices[pricePoint].bestLay.price}\n`
+        `${winner?.Name}, ${winner?.Prices[pricePoint].bestLay.size}, ${winner?.Prices[pricePoint].bestLay.price}\n`
       );
       fs.writeSync(
         outfile,
-        `${bestOdds?.Name}, ${bestOdds?.Prices[pricePoint].bestBack.price}, ${bestOdds?.Prices[pricePoint].bestLay.price}\n`
+        `${bestOdds?.Name}, ${bestOdds?.Prices[pricePoint].bestLay.size}, ${bestOdds?.Prices[pricePoint].bestLay.price}\n`
       );
       fs.writeSync(outfile, `${bestOdds?.Prices[pricePoint].time}\n`);
 
       if (winner?.Name === bestOdds?.Name) {
         winners.right += 1;
-        winners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * 2;
+        winners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
         fs.writeSync(
           winnerFile,
-          `${winner?.Name}, ${winner?.Prices[pricePoint].bestBack.price}, ${winner?.Prices[pricePoint].bestLay.price}\n`
+          `${winner?.Name}, ${winner?.Prices[pricePoint].bestLay.size}, ${winner?.Prices[pricePoint].bestLay.price}\n`
         );
       } else {
         winners.wrong += 1;
-        winners.won += 2;
+        winners.won += args.stake;
       }
     }
   });
@@ -142,7 +144,7 @@ function findPricePoint(raceData1: MarketData, raceTime: Date): number {
   raceData1.Prices.map(p => {
     const pointDate = convertTimeToUTCDate(p.time);
     const diff = getMinutesDifference(raceTime, pointDate)
-    if (diff > 5) {
+    if (diff > args.pretime) {
       result++;
     }
   })
@@ -161,9 +163,9 @@ function findDestOdds(raceData: MarketData[], e: string): {
   const pricePoint = findPricePoint(raceData[0], raceTime);
 
   raceData.map((runner) => {
-    if (runner.Prices[pricePoint].bestBack.price < bestOddsPrice) {
+    if (runner.Prices[pricePoint].bestLay.price && runner.Prices[pricePoint].bestLay.price < bestOddsPrice) {
       bestOdds = runner;
-      bestOddsPrice = runner.Prices[pricePoint].bestBack.price;
+      bestOddsPrice = runner.Prices[pricePoint].bestLay.price;
     }
   });
 
@@ -191,6 +193,7 @@ const main = (args: IArguments) => {
 
   fs.closeSync(outfile);
   fs.closeSync(winnerFile);
+  winners.profit = winners.won - winners.paid
   console.log(winners);
 
 }
@@ -199,6 +202,8 @@ const main = (args: IArguments) => {
 // args typed as ICopyFilesArguments
 export const args = parse<IArguments>({
   filePath: { type: String, optional: true },
+  pretime: { type: Number, defaultValue: 5 },
+  stake: { type: Number, defaultValue: 1 },
 });
 
 main(args)
