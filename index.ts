@@ -84,7 +84,7 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
     const winner = findWinner(data[e]);
     const { bestOdds, pricePoint } = findDestOdds(data[e], e);
 
-    if (winner && bestOdds && winner?.Name !== null) {
+    if (winner && bestOdds && winner?.Name !== null && bestOdds?.Prices[pricePoint].bestLay.size > args.stake) {
       fs.writeSync(outfile, `${e}\n`);
       fs.writeSync(
         outfile,
