@@ -1,4 +1,5 @@
 import fs from "fs";
+import { parse } from 'ts-command-line-args';
 
 interface MarketPrice {
   price: number;
@@ -21,6 +22,10 @@ interface TimeMarketData {
   [time: string]: MarketData[];
 }
 
+interface IArguments {
+  filePath?: string;
+}
+
 const winners = {
   right: 0,
   wrong: 0,
@@ -29,8 +34,45 @@ const winners = {
   profit: 0,
 };
 
-const outfile = fs.openSync("output.log", "w");
-const winnerFile = fs.openSync("winners.log", "w");
+
+function convertTimeToDate(time: string): Date {
+  // Split the input time string by the colon
+  const [hours, minutes] = time.split(':').map(Number);
+
+  // Create a new Date object with the current date
+  const date = new Date();
+
+  // Set the hours and minutes on the date object
+  date.setHours(hours, minutes, 0, 0); // seconds and milliseconds set to 0
+
+  return date;
+}
+
+function convertTimeToUTCDate(time: string): Date {
+  // Split the input time string by the colon and the period
+  const [hours, minutes, seconds] = time.split(':');
+  const [wholeSeconds, milliseconds] = seconds.split('.');
+
+  // Convert the parsed strings to numbers
+  const hoursNum = Number(hours);
+  const minutesNum = Number(minutes);
+  const secondsNum = Number(wholeSeconds);
+  const millisecondsNum = Number(milliseconds);
+
+  // Create a new Date object using Date.UTC() for the current date with the specified time
+  const now = new Date();
+  const utcDate = new Date(Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+    hoursNum,
+    minutesNum,
+    secondsNum,
+    millisecondsNum
+  ));
+
+  return utcDate;
+}
 
 const func = async (outfile: number, file: string, winnerFile: number) => {
   const datastr = fs.readFileSync(file);
@@ -38,7 +80,7 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
 
   Object.keys(data).map((e) => {
     const winner = findWinner(data[e]);
-    const { bestOdds, pricePoint } = findDestOdds(data[e]);
+    const { bestOdds, pricePoint } = findDestOdds(data[e], e);
 
     if (winner && bestOdds && winner?.Name !== null) {
       fs.writeSync(outfile, `${e}\n`);
@@ -81,14 +123,43 @@ function findWinner(raceData: MarketData[]): MarketData | undefined {
   return result;
 }
 
-function findDestOdds(raceData: MarketData[]): {
+function getMinutesDifference(date1: Date, date2: Date): number {
+  // Get the time values in milliseconds for both dates
+  const time1 = date1.getTime();
+  const time2 = date2.getTime();
+
+  // Calculate the difference in milliseconds
+  const diffInMillis = Math.abs(time1 - time2);
+
+  // Convert the difference from milliseconds to minutes
+  const diffInMinutes = diffInMillis / (1000 * 60);
+
+  return diffInMinutes;
+}
+
+function findPricePoint(raceData1: MarketData, raceTime: Date): number {
+  let result = 0;
+  raceData1.Prices.map(p => {
+    const pointDate = convertTimeToUTCDate(p.time);
+    const diff = getMinutesDifference(raceTime, pointDate)
+    if (diff > 5) {
+      result++;
+    }
+  })
+  return result;
+}
+
+function findDestOdds(raceData: MarketData[], e: string): {
   bestOdds: MarketData | undefined;
   pricePoint: number;
 } {
+  const raceTime = convertTimeToDate(e);
+
   let bestOdds: MarketData | undefined = undefined;
   let bestOddsPrice = 1000;
 
-  const pricePoint = Math.floor(raceData[0].Prices.length * 0.65);
+  const pricePoint = findPricePoint(raceData[0], raceTime);
+
   raceData.map((runner) => {
     if (runner.Prices[pricePoint].bestBack.price < bestOddsPrice) {
       bestOdds = runner;
@@ -99,15 +170,36 @@ function findDestOdds(raceData: MarketData[]): {
   return { bestOdds, pricePoint };
 }
 
-const files = fs.readdirSync(".");
+const main = (args: IArguments) => {
+  const outfile = fs.openSync("output.log", "w");
+  const winnerFile = fs.openSync("winners.log", "w");
 
-files.map((file) => {
-  console.log(file);
-  if (file.startsWith("compiled_")) {
-    func(outfile, file, winnerFile);
+  if (args.filePath) {
+    func(outfile, args.filePath, winnerFile);
+  } else {
+
+    const files = fs.readdirSync(".");
+
+    files.map((file) => {
+      console.log(file);
+      if (file.startsWith("compiled_")) {
+        func(outfile, file, winnerFile);
+      }
+    });
+
   }
+
+  fs.closeSync(outfile);
+  fs.closeSync(winnerFile);
+  console.log(winners);
+
+}
+
+
+// args typed as ICopyFilesArguments
+export const args = parse<IArguments>({
+  filePath: { type: String, optional: true },
 });
 
-fs.closeSync(outfile);
-fs.closeSync(winnerFile);
-console.log(winners);
+main(args)
+
