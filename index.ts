@@ -26,6 +26,7 @@ interface IArguments {
   filePath?: string;
   pretime: number;
   stake: number;
+  maxLay: number;
 }
 
 const winners = {
@@ -97,7 +98,10 @@ const func = async (outfile: number, file: string,
     const winner = findWinner(data[e]);
     const { bestOdds, pricePoint } = findDestOdds(data[e], e);
 
-    if (winner && bestOdds && winner?.Name !== null && bestOdds?.Prices[pricePoint].bestLay.size > args.stake) {
+
+    if (winner && bestOdds && winner?.Name !== null &&
+      bestOdds?.Prices[pricePoint].bestLay.size > args.stake &&
+      bestOdds?.Prices[pricePoint].bestLay.price < args.maxLay) {
       fs.writeSync(outfile, `${e}\n`);
       fs.writeSync(
         outfile,
@@ -241,6 +245,7 @@ export const args = parse<IArguments>({
   filePath: { type: String, optional: true },
   pretime: { type: Number, defaultValue: 5 },
   stake: { type: Number, defaultValue: 1 },
+  maxLay: { type: Number, defaultValue: 5 },
 });
 
 main(args)
