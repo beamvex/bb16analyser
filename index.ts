@@ -80,6 +80,14 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
   const datastr = fs.readFileSync(file);
   const data: TimeMarketData = JSON.parse(datastr.toString());
 
+  const daywinners = {
+    right: 0,
+    wrong: 0,
+    paid: 0,
+    won: 0,
+    profit: 0,
+  };
+
   Object.keys(data).map((e) => {
     const winner = findWinner(data[e]);
     const { bestOdds, pricePoint } = findDestOdds(data[e], e);
@@ -99,6 +107,9 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
       if (winner?.Name === bestOdds?.Name) {
         winners.right += 1;
         winners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
+        daywinners.right += 1;
+        daywinners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
+
         fs.writeSync(
           winnerFile,
           `${winner?.Name}, ${winner?.Prices[pricePoint].bestLay.size}, ${winner?.Prices[pricePoint].bestLay.price}\n`
@@ -106,9 +117,19 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
       } else {
         winners.wrong += 1;
         winners.won += args.stake;
+        daywinners.wrong += 1;
+        daywinners.won += args.stake;
       }
+
     }
+
+
   });
+
+  daywinners.profit = daywinners.won - daywinners.paid
+
+  console.log(daywinners);
+
 };
 
 function findWinner(raceData: MarketData[]): MarketData | undefined {
