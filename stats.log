@@ -1,33 +1,34 @@
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
-[object Object]
+{"date":"2024_05_13","right":6,"wrong":31,"paid":15.86,"won":31,"profit":15.14}
+{"date":"2024_05_14","right":4,"wrong":23,"paid":6.23,"won":23,"profit":16.77}
+{"date":"2024_05_15","right":6,"wrong":25,"paid":15.83,"won":25,"profit":9.17}
+{"date":"2024_05_16","right":8,"wrong":31,"paid":14.48,"won":31,"profit":16.52}
+{"date":"2024_05_18","right":4,"wrong":37,"paid":11.93,"won":37,"profit":25.07}
+{"date":"2024_05_19","right":3,"wrong":19,"paid":4.01,"won":19,"profit":14.99}
+{"date":"2024_05_20","right":5,"wrong":24,"paid":14.440000000000001,"won":24,"profit":9.559999999999999}
+{"date":"2024_05_21","right":6,"wrong":29,"paid":12.639999999999999,"won":29,"profit":16.36}
+{"date":"2024_05_23","right":4,"wrong":26,"paid":10.84,"won":26,"profit":15.16}
+{"date":"2024_05_24","right":3,"wrong":30,"paid":6,"won":30,"profit":24}
+{"date":"2024_05_25","right":7,"wrong":37,"paid":16.32,"won":37,"profit":20.68}
+{"date":"2024_05_26","right":2,"wrong":19,"paid":4.75,"won":19,"profit":14.25}
+{"date":"2024_05_27","right":5,"wrong":28,"paid":8.03,"won":28,"profit":19.97}
+{"date":"2024_05_28","right":3,"wrong":30,"paid":6.239999999999999,"won":30,"profit":23.76}
+{"date":"2024_05_29","right":6,"wrong":31,"paid":9.41,"won":31,"profit":21.59}
+{"date":"2024_05_30","right":2,"wrong":30,"paid":4.529999999999999,"won":30,"profit":25.47}
+{"date":"2024_05_31","right":5,"wrong":29,"paid":6.800000000000001,"won":29,"profit":22.2}
+{"date":"2024_06_01","right":10,"wrong":39,"paid":25.479999999999997,"won":39,"profit":13.520000000000003}
+{"date":"2024_06_02","right":0,"wrong":25,"paid":0,"won":25,"profit":25}
+{"date":"2024_06_03","right":6,"wrong":25,"paid":18.009999999999998,"won":25,"profit":6.990000000000002}
+{"date":"2024_06_04","right":2,"wrong":16,"paid":2.61,"won":16,"profit":13.39}
+{"date":"2024_06_05","right":8,"wrong":21,"paid":18.34,"won":21,"profit":2.66}
+{"date":"2024_06_06","right":2,"wrong":24,"paid":3.7199999999999998,"won":24,"profit":20.28}
+{"date":"2024_06_07","right":4,"wrong":38,"paid":10.57,"won":38,"profit":27.43}
+{"date":"2024_06_08","right":7,"wrong":32,"paid":12.09,"won":32,"profit":19.91}
+{"date":"2024_06_10","right":5,"wrong":18,"paid":9.06,"won":18,"profit":8.94}
+{"date":"2024_06_11","right":4,"wrong":16,"paid":7.4,"won":16,"profit":8.6}
+{"date":"2024_06_12","right":6,"wrong":24,"paid":13.689999999999998,"won":24,"profit":10.310000000000002}
+{"date":"2024_06_13","right":5,"wrong":25,"paid":6.410000000000001,"won":25,"profit":18.59}
+{"date":"2024_06_15","right":2,"wrong":41,"paid":4.7,"won":41,"profit":36.3}
+{"date":"2024_06_16","right":3,"wrong":23,"paid":9.4,"won":23,"profit":13.6}
+{"date":"2024_06_17","right":5,"wrong":23,"paid":6.74,"won":23,"profit":16.259999999999998}
+{"date":"2024_06_18","right":6,"wrong":19,"paid":14.57,"won":19,"profit":4.43}
+{"right":154,"wrong":888,"paid":331.1300000000002,"won":888,"profit":556.8699999999998}

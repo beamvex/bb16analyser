@@ -82,7 +82,10 @@ const func = async (outfile: number, file: string,
   const datastr = fs.readFileSync(file);
   const data: TimeMarketData = JSON.parse(datastr.toString());
 
+  const day = file.match(/compiled_([0-9_]{10}).json/);
+
   const daywinners = {
+    date: day ? day[1] : '',
     right: 0,
     wrong: 0,
     paid: 0,
@@ -134,7 +137,7 @@ const func = async (outfile: number, file: string,
 
   daywinners.profit = daywinners.won - daywinners.paid
 
-  fs.writeSync(statsFile, `${daywinners}\n`);
+  fs.writeSync(statsFile, `${JSON.stringify(daywinners)}\n`);
 
 };
 
@@ -226,7 +229,7 @@ const main = (args: IArguments) => {
   fs.closeSync(loserFile);
 
   winners.profit = winners.won - winners.paid
-  fs.writeSync(statsFile, `${winners}\n`);
+  fs.writeSync(statsFile, `${JSON.stringify(winners)}\n`);
 
   fs.closeSync(statsFile);
 
