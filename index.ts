@@ -76,7 +76,9 @@ function convertTimeToUTCDate(time: string): Date {
   return utcDate;
 }
 
-const func = async (outfile: number, file: string, winnerFile: number) => {
+const func = async (outfile: number, file: string,
+  winnerFile: number, loserFile: number,
+  statsFile: number) => {
   const datastr = fs.readFileSync(file);
   const data: TimeMarketData = JSON.parse(datastr.toString());
 
@@ -119,6 +121,10 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
         winners.won += args.stake;
         daywinners.wrong += 1;
         daywinners.won += args.stake;
+        fs.writeSync(
+          loserFile,
+          `${bestOdds?.Name}, ${bestOdds?.Prices[pricePoint].bestLay.size}, ${bestOdds?.Prices[pricePoint].bestLay.price}\n`
+        );
       }
 
     }
@@ -128,7 +134,7 @@ const func = async (outfile: number, file: string, winnerFile: number) => {
 
   daywinners.profit = daywinners.won - daywinners.paid
 
-  console.log(daywinners);
+  fs.writeSync(statsFile, `${daywinners}\n`);
 
 };
 
@@ -196,9 +202,12 @@ function findDestOdds(raceData: MarketData[], e: string): {
 const main = (args: IArguments) => {
   const outfile = fs.openSync("output.log", "w");
   const winnerFile = fs.openSync("winners.log", "w");
+  const loserFile = fs.openSync("losers.log", "w");
+  const statsFile = fs.openSync("stats.log", "w");
+
 
   if (args.filePath) {
-    func(outfile, args.filePath, winnerFile);
+    func(outfile, args.filePath, winnerFile, loserFile, statsFile);
   } else {
 
     const files = fs.readdirSync(".");
@@ -206,7 +215,7 @@ const main = (args: IArguments) => {
     files.map((file) => {
       console.log(file);
       if (file.startsWith("compiled_")) {
-        func(outfile, file, winnerFile);
+        func(outfile, file, winnerFile, loserFile, statsFile);
       }
     });
 
@@ -214,8 +223,12 @@ const main = (args: IArguments) => {
 
   fs.closeSync(outfile);
   fs.closeSync(winnerFile);
+  fs.closeSync(loserFile);
+
   winners.profit = winners.won - winners.paid
-  console.log(winners);
+  fs.writeSync(statsFile, `${winners}\n`);
+
+  fs.closeSync(statsFile);
 
 }
 
