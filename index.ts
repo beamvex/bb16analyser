@@ -1,5 +1,5 @@
 import fs from "fs";
-import { parse } from 'ts-command-line-args';
+import { parse } from "ts-command-line-args";
 
 interface MarketPrice {
   price: number;
@@ -37,10 +37,9 @@ const winners = {
   profit: 0,
 };
 
-
 function convertTimeToDate(time: string): Date {
   // Split the input time string by the colon
-  const [hours, minutes] = time.split(':').map(Number);
+  const [hours, minutes] = time.split(":").map(Number);
 
   // Create a new Date object with the current date
   const date = new Date();
@@ -53,8 +52,8 @@ function convertTimeToDate(time: string): Date {
 
 function convertTimeToUTCDate(time: string): Date {
   // Split the input time string by the colon and the period
-  const [hours, minutes, seconds] = time.split(':');
-  const [wholeSeconds, milliseconds] = seconds.split('.');
+  const [hours, minutes, seconds] = time.split(":");
+  const [wholeSeconds, milliseconds] = seconds.split(".");
 
   // Convert the parsed strings to numbers
   const hoursNum = Number(hours);
@@ -64,29 +63,35 @@ function convertTimeToUTCDate(time: string): Date {
 
   // Create a new Date object using Date.UTC() for the current date with the specified time
   const now = new Date();
-  const utcDate = new Date(Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-    hoursNum,
-    minutesNum,
-    secondsNum,
-    millisecondsNum
-  ));
+  const utcDate = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+      hoursNum,
+      minutesNum,
+      secondsNum,
+      millisecondsNum
+    )
+  );
 
   return utcDate;
 }
 
-const func = async (outfile: number, file: string,
-  winnerFile: number, loserFile: number,
-  statsFile: number) => {
+const func = async (
+  outfile: number,
+  file: string,
+  winnerFile: number,
+  loserFile: number,
+  statsFile: number
+) => {
   const datastr = fs.readFileSync(file);
   const data: TimeMarketData = JSON.parse(datastr.toString());
 
   const day = file.match(/compiled_([0-9_]{10}).json/);
 
   const daywinners = {
-    date: day ? day[1] : '',
+    date: day ? day[1] : "",
     right: 0,
     wrong: 0,
     paid: 0,
@@ -98,10 +103,13 @@ const func = async (outfile: number, file: string,
     const winner = findWinner(data[e]);
     const { bestOdds, pricePoint } = findDestOdds(data[e], e);
 
-
-    if (winner && bestOdds && winner?.Name !== null &&
+    if (
+      winner &&
+      bestOdds &&
+      winner?.Name !== null &&
       bestOdds?.Prices[pricePoint].bestLay.size > args.stake &&
-      bestOdds?.Prices[pricePoint].bestLay.price < args.maxLay) {
+      bestOdds?.Prices[pricePoint].bestLay.price < args.maxLay
+    ) {
       fs.writeSync(outfile, `${e}\n`);
       fs.writeSync(
         outfile,
@@ -112,12 +120,14 @@ const func = async (outfile: number, file: string,
         `${bestOdds?.Name}, ${bestOdds?.Prices[pricePoint].bestLay.size}, ${bestOdds?.Prices[pricePoint].bestLay.price}\n`
       );
       fs.writeSync(outfile, `${bestOdds?.Prices[pricePoint].time}\n`);
-p[-;;;;;;;;;;o]
+
       if (winner?.Name === bestOdds?.Name) {
         winners.right += 1;
-        winners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
+        winners.paid +=
+          (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
         daywinners.right += 1;
-        daywinners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
+        daywinners.paid +=
+          (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
 
         fs.writeSync(
           winnerFile,
@@ -133,16 +143,12 @@ p[-;;;;;;;;;;o]
           `${bestOdds?.Name}, ${bestOdds?.Prices[pricePoint].bestLay.size}, ${bestOdds?.Prices[pricePoint].bestLay.price}\n`
         );
       }
-
     }
-
-
   });
 
-  daywinners.profit = daywinners.won - daywinners.paid
+  daywinners.profit = daywinners.won - daywinners.paid;
 
   fs.writeSync(statsFile, `${JSON.stringify(daywinners)}\n`);
-
 };
 
 function findWinner(raceData: MarketData[]): MarketData | undefined {
@@ -175,17 +181,20 @@ function getMinutesDifference(date1: Date, date2: Date): number {
 
 function findPricePoint(raceData1: MarketData, raceTime: Date): number {
   let result = 0;
-  raceData1.Prices.map(p => {
+  raceData1.Prices.map((p) => {
     const pointDate = convertTimeToUTCDate(p.time);
-    const diff = getMinutesDifference(raceTime, pointDate)
+    const diff = getMinutesDifference(raceTime, pointDate);
     if (diff > args.pretime) {
       result++;
     }
-  })
+  });
   return result;
 }
 
-function findDestOdds(raceData: MarketData[], e: string): {
+function findDestOdds(
+  raceData: MarketData[],
+  e: string
+): {
   bestOdds: MarketData | undefined;
   pricePoint: number;
 } {
@@ -197,7 +206,10 @@ function findDestOdds(raceData: MarketData[], e: string): {
   const pricePoint = findPricePoint(raceData[0], raceTime);
 
   raceData.map((runner) => {
-    if (runner.Prices[pricePoint].bestLay.price && runner.Prices[pricePoint].bestLay.price < bestOddsPrice) {
+    if (
+      runner.Prices[pricePoint].bestLay.price &&
+      runner.Prices[pricePoint].bestLay.price < bestOddsPrice
+    ) {
       bestOdds = runner;
       bestOddsPrice = runner.Prices[pricePoint].bestLay.price;
     }
@@ -212,11 +224,9 @@ const main = (args: IArguments) => {
   const loserFile = fs.openSync("losers.log", "w");
   const statsFile = fs.openSync("stats.log", "w");
 
-
   if (args.filePath) {
     func(outfile, args.filePath, winnerFile, loserFile, statsFile);
   } else {
-
     const files = fs.readdirSync(".");
 
     files.map((file) => {
@@ -225,20 +235,17 @@ const main = (args: IArguments) => {
         func(outfile, file, winnerFile, loserFile, statsFile);
       }
     });
-
   }
 
   fs.closeSync(outfile);
   fs.closeSync(winnerFile);
   fs.closeSync(loserFile);
 
-  winners.profit = winners.won - winners.paid
+  winners.profit = winners.won - winners.paid;
   fs.writeSync(statsFile, `${JSON.stringify(winners)}\n`);
 
   fs.closeSync(statsFile);
-
-}
-
+};
 
 // args typed as ICopyFilesArguments
 export const args = parse<IArguments>({
@@ -248,5 +255,4 @@ export const args = parse<IArguments>({
   maxLay: { type: Number, defaultValue: 5 },
 });
 
-main(args)
-
+main(args);
