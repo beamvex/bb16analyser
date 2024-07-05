@@ -112,7 +112,7 @@ const func = async (outfile: number, file: string,
         `${bestOdds?.Name}, ${bestOdds?.Prices[pricePoint].bestLay.size}, ${bestOdds?.Prices[pricePoint].bestLay.price}\n`
       );
       fs.writeSync(outfile, `${bestOdds?.Prices[pricePoint].time}\n`);
-
+p[-;;;;;;;;;;o]
       if (winner?.Name === bestOdds?.Name) {
         winners.right += 1;
         winners.paid += (bestOdds?.Prices[pricePoint].bestLay.price - 1) * args.stake;
